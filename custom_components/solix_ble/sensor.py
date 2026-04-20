@@ -21,6 +21,7 @@ from SolixBLE import (
     F2000,
     F2600,
     F3800,
+    F3800Plus,
     MagGo3in1,
     PrimeChargeBase150w,
     PrimeCharger160w,
@@ -34,6 +35,9 @@ from .const import (
     CHARGING_STATUS_C300_STRINGS,
     CHARGING_STATUS_F3800_STRINGS,
     CUT_OFF_SB2_STRINGS,
+    DEVICE_TIMEOUT_STRINGS,
+    DISPLAY_TIMEOUT_STRINGS,
+    GENERATOR_INPUT_STATUS_STRINGS,
     GRID_STATUS_STRINGS,
     LIGHT_STATUS_SB2_STRINGS,
     LIGHT_STATUS_STRINGS,
@@ -75,7 +79,7 @@ async def async_setup_entry(
         )
 
     # Charging status sensor
-    if type(device) in [F2600, F3800]:
+    if type(device) in [F2600, F3800, F3800Plus]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -89,7 +93,7 @@ async def async_setup_entry(
         )
 
     # Time remaining sensor
-    if type(device) in [C300, C300DC, C800, C1000, F2000, F2600, F3800]:
+    if type(device) in [C300, C300DC, C800, C1000, F2000, F2600, F3800, F3800Plus]:
         sensors.append(
             SolixSensorEntity(device, "Remaining Hours", "hours", "hours_remaining"),
         )
@@ -120,6 +124,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        F3800Plus,
         Solarbank2,
         PrimePowerBank20k,
     ]:
@@ -233,6 +238,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        F3800Plus,
         Solarbank2,
         PrimePowerBank20k,
     ]:
@@ -263,6 +269,7 @@ async def async_setup_entry(
         C1000G2,
         F2600,
         F3800,
+        F3800Plus,
         Solarbank2,
         PrimeChargeBase150w,
         PrimePowerBank20k,
@@ -275,7 +282,7 @@ async def async_setup_entry(
         )
 
     # AC power in sensor
-    if type(device) in [C300, C800, C1000, C1000G2, F2000, F2600, F3800]:
+    if type(device) in [C300, C800, C1000, C1000G2, F2000, F2600, F3800, F3800Plus]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -287,7 +294,7 @@ async def async_setup_entry(
         )
 
     # AC power out sensor
-    if type(device) in [C300, C800, C1000, C1000G2, F2000, F2600, F3800, Solarbank2]:
+    if type(device) in [C300, C800, C1000, C1000G2, F2000, F2600, F3800, F3800Plus, Solarbank2]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -299,7 +306,7 @@ async def async_setup_entry(
         )
 
     # AC output on/off sensor
-    if type(device) in [C300, C800, C1000, C1000G2, F2600, F3800]:
+    if type(device) in [C300, C800, C1000, C1000G2, F2600, F3800, F3800Plus]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -335,6 +342,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        F3800Plus,
         Solarbank2,
     ]:
         sensors.append(
@@ -411,7 +419,7 @@ async def async_setup_entry(
         )
 
     # DC power out status
-    if type(device) in [C300, C1000, C1000G2, F3800]:
+    if type(device) in [C300, C1000, C1000G2, F3800, F3800Plus]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -447,6 +455,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        F3800Plus,
         PrimeChargeBase150w,
         PrimeCharger160w,
         PrimeCharger250w,
@@ -472,6 +481,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        F3800Plus,
         PrimeChargeBase150w,
         PrimeCharger160w,
         PrimeCharger250w,
@@ -495,6 +505,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        F3800Plus,
         PrimeCharger160w,
         PrimeCharger250w,
     ]:
@@ -530,6 +541,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        F3800Plus,
         PrimeChargeBase150w,
         PrimeCharger250w,
         PrimePowerBank20k,
@@ -545,7 +557,7 @@ async def async_setup_entry(
         )
 
     # USB A2 power out
-    if type(device) in [C300DC, C800, C1000, F2000, F2600, F3800, PrimeCharger250w]:
+    if type(device) in [C300DC, C800, C1000, F2000, F2600, F3800, F3800Plus, PrimeCharger250w]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -563,6 +575,7 @@ async def async_setup_entry(
         C1000G2,
         F2600,
         F3800,
+        F3800Plus,
         PrimeChargeBase150w,
         PrimeCharger160w,
         PrimeCharger250w,
@@ -587,6 +600,7 @@ async def async_setup_entry(
         C1000G2,
         F2600,
         F3800,
+        F3800Plus,
         PrimeChargeBase150w,
         PrimeCharger160w,
         PrimeCharger250w,
@@ -611,6 +625,7 @@ async def async_setup_entry(
         C1000G2,
         F2600,
         F3800,
+        F3800Plus,
         PrimeCharger160w,
         PrimeCharger250w,
     ]:
@@ -647,6 +662,7 @@ async def async_setup_entry(
         C1000G2,
         F2600,
         F3800,
+        F3800Plus,
         PrimeChargeBase150w,
         PrimeCharger250w,
         PrimePowerBank20k,
@@ -664,7 +680,7 @@ async def async_setup_entry(
         )
 
     # USB A2 status
-    if type(device) in [C300DC, F2600, F3800, PrimeCharger250w]:
+    if type(device) in [C300DC, F2600, F3800, F3800Plus, PrimeCharger250w]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -904,7 +920,7 @@ async def async_setup_entry(
         )
 
     # Firmware version
-    if type(device) in [C300, C300DC, C800, C1000, F2000, F2600, F3800, Solarbank2]:
+    if type(device) in [C300, C300DC, C800, C1000, F2000, F2600, F3800, F3800Plus, Solarbank2]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -925,6 +941,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        F3800Plus,
         Solarbank2,
     ]:
         sensors.append(
@@ -962,7 +979,7 @@ async def async_setup_entry(
         )
 
     # Average battery percentage across all batteries
-    if type(device) in [F3800, Solarbank2]:
+    if type(device) in [F3800, F3800Plus, Solarbank2]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -1252,6 +1269,23 @@ async def async_setup_entry(
             )
         )
 
+    # Generator input status. The F3800 Plus reports whether power is present
+    # at the generator input separately from whether it is being accepted,
+    # which distinguishes an upstream supply failure from the charging switch
+    # being off.
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Generator Input Status",
+                None,
+                "generator_input_status",
+                SensorDeviceClass.ENUM,
+                GENERATOR_INPUT_STATUS_STRINGS,
+                None,
+            )
+        )
+
     # Power bank charging port power out
     if type(device) in [PrimeChargeBase150w]:
         sensors.append(
@@ -1286,6 +1320,127 @@ async def async_setup_entry(
                 "dock_current",
                 SensorDeviceClass.CURRENT,
             ),
+        )
+
+    # Generator input power
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Generator Input Power",
+                "W",
+                "generator_input_power",
+                SensorDeviceClass.POWER,
+            )
+        )
+
+    # Generator input voltage
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Generator Input Voltage",
+                "V",
+                "generator_input_voltage",
+                SensorDeviceClass.VOLTAGE,
+            )
+        )
+
+    # Charge input power the unit is currently willing to accept
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Permitted Input Power",
+                "W",
+                "permitted_input_power",
+                SensorDeviceClass.POWER,
+            )
+        )
+
+    # AC recharging power limit
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "AC Recharging Power",
+                "W",
+                "ac_charging_power",
+                SensorDeviceClass.POWER,
+            )
+        )
+
+    # Battery charge limits
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(device, "Charging Limit", "%", "charging_limit")
+        )
+        sensors.append(
+            SolixSensorEntity(device, "Discharging Limit", "%", "discharging_limit")
+        )
+
+    # Output auto-off timers. Zero means no timer is running, and turning the
+    # output off clears it.
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "AC Timer Remaining",
+                "s",
+                "ac_timer_remaining",
+                SensorDeviceClass.DURATION,
+            )
+        )
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "DC Timer Remaining",
+                "s",
+                "dc_timer_remaining",
+                SensorDeviceClass.DURATION,
+            )
+        )
+
+    # Display brightness
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Display Brightness",
+                None,
+                "display_brightness",
+                SensorDeviceClass.ENUM,
+                LIGHT_STATUS_STRINGS,
+                None,
+            )
+        )
+
+    # Display blanking timeout
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Display Timeout",
+                None,
+                "display_timeout",
+                SensorDeviceClass.ENUM,
+                DISPLAY_TIMEOUT_STRINGS,
+                None,
+            )
+        )
+
+    # Device auto power off timeout
+    if type(device) in [F3800Plus]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Device Timeout",
+                None,
+                "device_timeout",
+                SensorDeviceClass.ENUM,
+                DEVICE_TIMEOUT_STRINGS,
+                None,
+            )
         )
 
     async_add_entities(sensors)
