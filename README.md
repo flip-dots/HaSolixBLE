@@ -53,7 +53,7 @@ This lists the supported devices, more information on what features are supporte
 ## Setup
 
 1. Ensure the connection light is blinking. This can be achieved by pressing the IoT button or holding it to reset Bluetooth. The device indicator on the screen should be flashing.
-2. Go to the devices page in Home Assistant and click Add on the power station. It should be automatically detected.
+2. Go to the devices page in Home Assistant and click Add on the power station. It should be automatically detected. If not head to SolixBLE and select "Setup up another instance of Solix BLE" to manually scan for devices and select the device in the drop down.
 3. Select the correct model for your power station in the drop down. If your model is not supported select unknown and follow the steps for adding support for a new device below.
 4. Click confirm, the device should be added, this may take a while as a connection is negotiated.
 5. Profit???
