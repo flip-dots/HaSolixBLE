@@ -6,7 +6,7 @@
         },
         "user": {
           "data": {
-            "mac": "[%key:common::config_flow::data::device%]"
+            "mac": "Select"
           },
           "data_description": {
             "mac": "Select the SolixBLE device you want to set up"

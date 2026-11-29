@@ -16,6 +16,9 @@
                 "description": "Select the correct model for {name} ({mac}). Make sure the connection light is blinking!"
             },
             "user": {
+                "data": {
+                    "mac": "Select"
+                },
                 "data_description": {
                     "mac": "Select the SolixBLE device you want to set up"
                 }
