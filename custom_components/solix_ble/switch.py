@@ -15,6 +15,7 @@ from SolixBLE import (
     C800,
     C1000,
     C1000G2,
+    F2000,
     F2600,
     F3800,
     PortStatus,
@@ -53,6 +54,19 @@ async def async_setup_entry(
             )
         )
 
+    # Support for AC output switch without status
+    if type(device) in [F2000]:
+        switches.append(
+            SolixSwitchEntity(
+                device,
+                "AC Output",
+                "ac_output",
+                None,
+                "turn_ac_on",
+                "turn_ac_off",
+            ),
+        )
+
     # Support for DC output switch with status
     if type(device) in [C300, C300DC, C1000, C1000G2, F2600, F3800]:
         switches.append(
@@ -67,7 +81,7 @@ async def async_setup_entry(
         )
 
     # Support for DC output switch without status
-    if type(device) in [C800]:
+    if type(device) in [C800, F2000]:
         switches.append(
             SolixSwitchEntity(
                 device,
@@ -80,7 +94,7 @@ async def async_setup_entry(
         )
 
     # Support for display on/off switch without status
-    if type(device) in [C300, C800, C1000, F2600]:
+    if type(device) in [C300, C800, C1000, F2000, F2600]:
         switches.append(
             SolixSwitchEntity(
                 device,
