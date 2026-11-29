@@ -1,5 +1,6 @@
 """Common fixtures for the Solix BLE tests."""
 
+import asyncio
 import logging
 from collections.abc import Generator
 from dataclasses import dataclass
@@ -27,8 +28,6 @@ def mock_bluetooth_dependency(hass):
         hass.config.components.add("bluetooth_adapters")
 
 
-
-
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
     yield
@@ -54,3 +53,16 @@ def mock_config_entry(request: MockDeviceDetails) -> MockConfigEntry:
         unique_id=request.param.addr.lower(),
         data={"model": request.param.model_class},
     )
+
+
+@pytest.fixture
+def fast_sleep() -> Generator:
+    """Patch asyncio.sleep to execute 100x faster."""
+    original_sleep = asyncio.sleep
+
+    async def scaled_sleep(delay: float) -> None:
+        """Mock of asyncio.sleep() with scaling."""
+        return await original_sleep(delay / 100)
+
+    with patch("asyncio.sleep", side_effect=scaled_sleep):
+        yield
