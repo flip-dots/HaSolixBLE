@@ -3,7 +3,7 @@
 import asyncio
 from contextlib import ExitStack
 from datetime import datetime
-from typing import Any, Tuple, Union
+from typing import Any
 from unittest.mock import PropertyMock, patch
 
 import pytest
@@ -35,6 +35,8 @@ from . import (
     MOCK_PRIME_160_TEST_DATA,
     MOCK_PRIME_250_DETAILS,
     MOCK_PRIME_250_TEST_DATA,
+    MOCK_PRIME_BASE_150_DETAILS,
+    MOCK_PRIME_CHARGE_BASE_150_TEST_DATA,
     MOCK_PRIME_POWER_BANK_20K_DETAILS,
     MOCK_PRIME_POWER_BANK_20K_TEST_DATA,
     MOCK_SOLAR_BANK_2_DETAILS,
@@ -46,10 +48,14 @@ from . import (
 
 
 @pytest.mark.parametrize(
-    "mock_config_entry,mock_device_details,class_name,test_data",
+    ("mock_config_entry", "mock_device_details", "class_name", "test_data"),
     [
         pytest.param(
-            MOCK_C300_DETAILS, MOCK_C300_DETAILS, "C300", MOCK_C300_TEST_DATA, id="c300"
+            MOCK_C300_DETAILS,
+            MOCK_C300_DETAILS,
+            "C300",
+            MOCK_C300_TEST_DATA,
+            id="c300",
         ),
         pytest.param(
             MOCK_C300DC_DETAILS,
@@ -59,7 +65,11 @@ from . import (
             id="c300dc",
         ),
         pytest.param(
-            MOCK_C800_DETAILS, MOCK_C800_DETAILS, "C800", MOCK_C800_TEST_DATA, id="c800"
+            MOCK_C800_DETAILS,
+            MOCK_C800_DETAILS,
+            "C800",
+            MOCK_C800_TEST_DATA,
+            id="c800",
         ),
         pytest.param(
             MOCK_C1000_DETAILS,
@@ -104,6 +114,13 @@ from . import (
             id="prime_160w",
         ),
         pytest.param(
+            MOCK_PRIME_BASE_150_DETAILS,
+            MOCK_PRIME_BASE_150_DETAILS,
+            "PrimeChargeBase150w",
+            MOCK_PRIME_CHARGE_BASE_150_TEST_DATA,
+            id="prime_charge_base_150w",
+        ),
+        pytest.param(
             MOCK_PRIME_250_DETAILS,
             MOCK_PRIME_250_DETAILS,
             "PrimeCharger250w",
@@ -146,7 +163,7 @@ async def test_sensor_entities(
     mock_config_entry: MockConfigEntry,
     mock_device_details: MockDeviceDetails,
     class_name: str,
-    test_data: dict[str, Union[Tuple[str, Any], Any]],
+    test_data: dict[str, tuple[str, Any] | Any],
 ) -> None:
     """Test that the entities are added and show the expected values."""
 

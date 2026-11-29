@@ -35,6 +35,7 @@ This lists the supported devices, more information on what features are supporte
 - F2000
 - F2600
 - F3800
+- Anker Prime Charge Base 150w
 - Anker Prime 160w Charger
 - Anker Prime 250w Charger
 - Anker Prime 20k (220w) Power Bank
@@ -52,14 +53,15 @@ This lists the supported devices, more information on what features are supporte
 ## Setup
 
 1. Ensure the connection light is blinking. This can be achieved by pressing the IoT button or holding it to reset Bluetooth. The device indicator on the screen should be flashing.
-2. Go to the devices page in Home Assistant and click Add on the power station. It should be automatically detected.
-3. Select the correct model for your power station in the drop down. If your model is not supported select unknown and follow the steps for adding support for a new device below.
+2. Go to the devices page in Home Assistant and click `Add` on the device. It should be automatically detected. If not head to SolixBLE and select "Setup up another instance of Solix BLE" to manually scan for devices and select the device in the drop down.
+3. Select the correct model for your device in the drop down. If your model is not supported select unknown and follow the steps for adding support for a new device below.
 4. Click confirm, the device should be added, this may take a while as a connection is negotiated.
 5. Profit???
 
 ## Limitations
 
 - It is not possible to use Bluetooth and Wi-Fi at the same time.
+- Newer firmware versions require a button push during the first connection, support for which is work in progress but as a workaround it is possible to still connect by rapidly pressing the pairing button during the first connection.
 
 
 ## Adding support for new devices

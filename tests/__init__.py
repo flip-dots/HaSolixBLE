@@ -168,6 +168,13 @@ MOCK_F3800_DETAILS = MockDeviceDetails(
     model_class=Models.F3800,
 )
 
+MOCK_PRIME_BASE_150_DETAILS = MockDeviceDetails(
+    name="Anker Prime 150w Charge Base",
+    addr="AA:BB:CC:DD:01:01",
+    model_string="Prime Charge Base (150w)",
+    model_class=Models.PRIME_CHARGE_BASE_150,
+)
+
 MOCK_PRIME_160_DETAILS = MockDeviceDetails(
     name="Anker Prime 160w Charger",
     addr="AA:BB:CC:DD:00:00",
@@ -397,6 +404,29 @@ MOCK_F2600_TEST_DATA = {
     "software_version_expansion": ("expansion_battery_firmware_version", "24.24.24"),
     "num_expansion": ("number_of_expansion_batteries", 25),
     "ac_power_out_sockets": 26,
+}
+
+# Sometimes the method name we are patching and the
+# entity ID do not line up, so a tuple is used to
+# manually specify it
+MOCK_PRIME_CHARGE_BASE_150_TEST_DATA = {
+    "power_out": ("total_power_out", 3.1),
+    "usb_c1_power": 0.0,
+    "usb_c2_power": 10.1,
+    "usb_a1_power": 1.1,
+    "dock_power": 5.3,
+    "usb_c1_current": 0.0,
+    "usb_c2_current": 1.4,
+    "usb_a1_current": 0.5,
+    "dock_current": 2.2,
+    "usb_c1_voltage": 0.0,
+    "usb_c2_voltage": 19.9,
+    "usb_a1_voltage": 5.1,
+    "dock_voltage": 20.5,
+    "usb_port_c1": ("status_usb_c1", PortStatus.NOT_CONNECTED),
+    "usb_port_c2": ("status_usb_c2", PortStatus.INPUT),
+    "usb_port_a1": ("status_usb_a1", PortStatus.OUTPUT),
+    "dock_status": ("status_dock", PortStatus.OUTPUT),
 }
 
 # Sometimes the method name we are patching and the

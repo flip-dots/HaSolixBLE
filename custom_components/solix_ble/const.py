@@ -94,6 +94,7 @@ class Models(Enum):
     F2000 = "F2000 (767)"
     F2600 = "F2600"
     F3800 = "F3800"
+    PRIME_CHARGE_BASE_150 = "Prime Charge Base (150w)"
     PRIME_CHARGER_160 = "Prime Charger (160w)"
     PRIME_CHARGER_250 = "Prime Charger (250w)"
     PRIME_POWER_BANK_20K = "Prime Power Bank 20k (220w)"

@@ -22,6 +22,7 @@ from SolixBLE import (
     F2600,
     F3800,
     MagGo3in1,
+    PrimeChargeBase150w,
     PrimeCharger160w,
     PrimeCharger250w,
     PrimePowerBank20k,
@@ -263,6 +264,7 @@ async def async_setup_entry(
         F2600,
         F3800,
         Solarbank2,
+        PrimeChargeBase150w,
         PrimePowerBank20k,
         MagGo3in1,
     ]:
@@ -324,7 +326,17 @@ async def async_setup_entry(
         )
 
     # Solar power in
-    if type(device) in [C300, C300DC, C800, C1000, C1000G2, F2000, F2600, F3800, Solarbank2]:
+    if type(device) in [
+        C300,
+        C300DC,
+        C800,
+        C1000,
+        C1000G2,
+        F2000,
+        F2600,
+        F3800,
+        Solarbank2,
+    ]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -435,6 +447,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        PrimeChargeBase150w,
         PrimeCharger160w,
         PrimeCharger250w,
         PrimePowerBank20k,
@@ -459,6 +472,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        PrimeChargeBase150w,
         PrimeCharger160w,
         PrimeCharger250w,
         PrimePowerBank20k,
@@ -516,6 +530,7 @@ async def async_setup_entry(
         F2000,
         F2600,
         F3800,
+        PrimeChargeBase150w,
         PrimeCharger250w,
         PrimePowerBank20k,
     ]:
@@ -548,6 +563,7 @@ async def async_setup_entry(
         C1000G2,
         F2600,
         F3800,
+        PrimeChargeBase150w,
         PrimeCharger160w,
         PrimeCharger250w,
         PrimePowerBank20k,
@@ -571,6 +587,7 @@ async def async_setup_entry(
         C1000G2,
         F2600,
         F3800,
+        PrimeChargeBase150w,
         PrimeCharger160w,
         PrimeCharger250w,
         PrimePowerBank20k,
@@ -630,6 +647,7 @@ async def async_setup_entry(
         C1000G2,
         F2600,
         F3800,
+        PrimeChargeBase150w,
         PrimeCharger250w,
         PrimePowerBank20k,
     ]:
@@ -674,7 +692,12 @@ async def async_setup_entry(
         )
 
     # USB C1 voltage out
-    if type(device) in [PrimeCharger160w, PrimeCharger250w, PrimePowerBank20k]:
+    if type(device) in [
+        PrimeCharger160w,
+        PrimeCharger250w,
+        PrimePowerBank20k,
+        PrimeChargeBase150w,
+    ]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -686,7 +709,12 @@ async def async_setup_entry(
         )
 
     # USB C2 voltage out
-    if type(device) in [PrimeCharger160w, PrimeCharger250w, PrimePowerBank20k]:
+    if type(device) in [
+        PrimeCharger160w,
+        PrimeCharger250w,
+        PrimePowerBank20k,
+        PrimeChargeBase150w,
+    ]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -722,7 +750,11 @@ async def async_setup_entry(
         )
 
     # USB A1 voltage out
-    if type(device) in [PrimeCharger250w, PrimePowerBank20k]:
+    if type(device) in [
+        PrimeCharger250w,
+        PrimePowerBank20k,
+        PrimeChargeBase150w,
+    ]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -746,7 +778,12 @@ async def async_setup_entry(
         )
 
     # USB C1 current out
-    if type(device) in [PrimeCharger160w, PrimeCharger250w, PrimePowerBank20k]:
+    if type(device) in [
+        PrimeCharger160w,
+        PrimeCharger250w,
+        PrimePowerBank20k,
+        PrimeChargeBase150w,
+    ]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -758,7 +795,12 @@ async def async_setup_entry(
         )
 
     # USB C2 current out
-    if type(device) in [PrimeCharger160w, PrimeCharger250w, PrimePowerBank20k]:
+    if type(device) in [
+        PrimeCharger160w,
+        PrimeCharger250w,
+        PrimePowerBank20k,
+        PrimeChargeBase150w,
+    ]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -794,7 +836,11 @@ async def async_setup_entry(
         )
 
     # USB A1 current out
-    if type(device) in [PrimeCharger250w, PrimePowerBank20k]:
+    if type(device) in [
+        PrimeCharger250w,
+        PrimePowerBank20k,
+        PrimeChargeBase150w,
+    ]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -870,7 +916,17 @@ async def async_setup_entry(
         )
 
     # Serial number
-    if type(device) in [C300, C300DC, C800, C1000, C1000G2, F2000, F2600, F3800, Solarbank2]:
+    if type(device) in [
+        C300,
+        C300DC,
+        C800,
+        C1000,
+        C1000G2,
+        F2000,
+        F2600,
+        F3800,
+        Solarbank2,
+    ]:
         sensors.append(
             SolixSensorEntity(
                 device,
@@ -1180,6 +1236,56 @@ async def async_setup_entry(
             SolixSensorEntity(
                 device, "Pad 3 Power", "W", "pad_3_power", SensorDeviceClass.POWER
             )
+        )
+
+    # Power bank charging port status
+    if type(device) in [PrimeChargeBase150w]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Status Dock",
+                None,
+                "dock_status",
+                SensorDeviceClass.ENUM,
+                PORT_STATUS_STRINGS,
+                None,
+            )
+        )
+
+    # Power bank charging port power out
+    if type(device) in [PrimeChargeBase150w]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Dock Power",
+                "W",
+                "dock_power",
+                SensorDeviceClass.POWER,
+            ),
+        )
+
+    # Power bank charging port voltage out
+    if type(device) in [PrimeChargeBase150w]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Dock Voltage",
+                "V",
+                "dock_voltage",
+                SensorDeviceClass.VOLTAGE,
+            ),
+        )
+
+    # Power bank charging port current out
+    if type(device) in [PrimeChargeBase150w]:
+        sensors.append(
+            SolixSensorEntity(
+                device,
+                "Dock Current",
+                "A",
+                "dock_current",
+                SensorDeviceClass.CURRENT,
+            ),
         )
 
     async_add_entities(sensors)
