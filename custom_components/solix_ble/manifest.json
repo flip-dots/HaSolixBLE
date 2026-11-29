@@ -27,7 +27,7 @@
     "integration_type": "device",
     "iot_class": "local_push",
     "issue_tracker": "https://github.com/flip-dots/HaSolixBLE/issues",
-    "requirements": ["SolixBLE==4.0.0b3"],
+    "requirements": ["SolixBLE==4.0.0b4"],
     "loggers": ["bleak", "SolixBLE"],
     "version": "3.7.0"
 }
