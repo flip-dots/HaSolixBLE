@@ -35,6 +35,7 @@ This lists the supported devices, more information on what features are supporte
 - F2000
 - F2600
 - F3800
+- Anker Prime Charge Base 150w
 - Anker Prime 160w Charger
 - Anker Prime 250w Charger
 - Anker Prime 20k (220w) Power Bank
