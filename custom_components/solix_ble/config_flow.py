@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import logging
 import asyncio
-import probatio
+import logging
 from collections.abc import Callable
 from typing import Any, override
 
+import probatio
 import voluptuous as vol
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth.api import (
@@ -101,8 +101,14 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
         if self._cancel_manual_discovery_task is not None:
             self._cancel_manual_discovery_task()
 
+        configured_ids = self._async_current_ids()
+
         def scanner_callback(service_info, _):
-            if any(uuid in service_info.service_uuids for uuid in UUID_IDENTIFIERS):
+            if (
+                any(uuid in service_info.service_uuids for uuid in UUID_IDENTIFIERS)
+                and device_registry.format_mac(service_info.address)
+                not in configured_ids
+            ):
                 self._discovered_devices[service_info.address] = service_info
 
         # Start active scanning
@@ -173,7 +179,7 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 unique_id = device_registry.format_mac(self._discovery_info.address)
-                await self.async_set_unique_id(unique_id)
+                await self.async_set_unique_id(unique_id, raise_on_progress=False)
                 self._abort_if_unique_id_configured()
                 model = Models(user_input["device_model"])
                 await validate_input(self.hass, unique_id, model)
