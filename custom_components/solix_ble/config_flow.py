@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Callable
-from typing import Any, override
+from typing import TYPE_CHECKING, Any, override
 
 import probatio
 import voluptuous as vol
@@ -16,14 +15,20 @@ from homeassistant.components.bluetooth.api import (
 )
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_MAC, CONF_NAME
-from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry, selector
 from SolixBLE import Generic
+from SolixBLE.advertisement import record_from_advertisement
 from SolixBLE.const import UUID_IDENTIFIERS
 
 from . import get_power_station_class
 from .const import DOMAIN, Models
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
+    from homeassistant.core import HomeAssistant
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,12 +46,12 @@ async def validate_input(hass: HomeAssistant, address: str, model: Models) -> No
             raise ScannerNotAvailable
         raise NotFound
 
-    DeviceClass = get_power_station_class(model)
+    DeviceClass = get_power_station_class(model)  # noqa: N806
     if DeviceClass is Generic:
         _LOGGER.warning(
-            f"The device '{ble_device.name}' is not supported and values will not be available to Home Assistant! "
-            f"However when the integration is in debug mode the raw telemetry data and differences between status "
-            f"updates will be printed in the log and this can be used to aid in adding support for new devices."
+            f"The device '{ble_device.name}' is not supported and values will not be available to Home Assistant! "  # noqa: E501
+            f"However when the integration is in debug mode the raw telemetry data and differences between status "  # noqa: E501
+            f"updates will be printed in the log and this can be used to aid in adding support for new devices.",  # noqa: E501
         )
 
     device = DeviceClass(ble_device)
@@ -69,9 +74,51 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         """Initialize the config flow."""
-        self._discovered_devices: dict[str, bluetooth.BluetoothServiceInfoBleak] = {}
-        self._discovery_info: bluetooth.BluetoothServiceInfoBleak | None = None
+        self._discovered_devices: dict[str, BluetoothServiceInfoBleak] = {}
+        self._discovery_info: BluetoothServiceInfoBleak | None = None
         self._cancel_manual_discovery_task: Callable[[], None] | None = None
+
+    def _manual_scan_callback(
+        self,
+        service_info: BluetoothServiceInfoBleak,
+        _: object,
+    ) -> None:
+        """
+        Scan match callback.
+
+        Callback executed by Home Assistant when bluetooth.async_register_callback
+        finds a match.
+        """
+
+        # Ignore non-Anker devices
+        if not any(uuid in service_info.service_uuids for uuid in UUID_IDENTIFIERS):
+            _LOGGER.debug(
+                f"Active scan found '{service_info.name}' but it's not an Anker device",
+            )
+            return
+
+        # Ignore already discovered devices
+        if service_info.address in self._discovered_devices:
+            _LOGGER.debug(
+                f"Active scan found an already discovered device: {service_info.name}",
+            )
+            return
+
+        # Ignore already configured devices
+        if (
+            device_registry.format_mac(service_info.address)
+            in self._async_current_ids()
+        ):
+            _LOGGER.debug(
+                f"Active scan found an already configured device: {service_info.name}",
+            )
+            return
+
+        # Add new Anker devices to discovered list
+        _LOGGER.debug(
+            f"Found an unconfigured Anker device '{service_info.name}' with info: '{service_info}' and advertisement: {record_from_advertisement(service_info.advertisement)}.",  # noqa: E501
+        )
+        self._discovered_devices[service_info.address] = service_info
 
     @override
     def async_remove(self) -> None:
@@ -81,7 +128,8 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @override
     async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
+        self,
+        user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
         """Handle the user step to pick discovered device if discovery not used."""
         errors: dict[str, str] = {}
@@ -101,24 +149,16 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
         if self._cancel_manual_discovery_task is not None:
             self._cancel_manual_discovery_task()
 
-        configured_ids = self._async_current_ids()
-
-        def scanner_callback(service_info, _):
-            if (
-                any(uuid in service_info.service_uuids for uuid in UUID_IDENTIFIERS)
-                and device_registry.format_mac(service_info.address)
-                not in configured_ids
-            ):
-                self._discovered_devices[service_info.address] = service_info
-
         # Start active scanning
+        _LOGGER.debug("Performing active scan for devices...")
         self._cancel_manual_discovery_task = bluetooth.async_register_callback(
             self.hass,
-            scanner_callback,
+            self._manual_scan_callback,
             {"connectable": True},
             bluetooth.BluetoothScanningMode.ACTIVE,
         )
         await asyncio.sleep(10)
+        _LOGGER.debug("Finished active scan for devices")
 
         # Stop scanning
         if self._cancel_manual_discovery_task is not None:
@@ -137,18 +177,19 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
                             f"{service_info.name} ({service_info.address})"
                         )
                         for service_info in self._discovered_devices.values()
-                    }
+                    },
                 ),
-            }
+            },
         )
         return self.async_show_form(
             step_id="user",
-            data_schema=data_schema,
+            data_schema=data_schema,  # type: ignore[arg-type]
             errors=errors,
         )
 
     async def async_step_bluetooth(
-        self, discovery_info: bluetooth.BluetoothServiceInfoBleak
+        self,
+        discovery_info: bluetooth.BluetoothServiceInfoBleak,
     ) -> ConfigFlowResult:
         """Handle a flow initialized by the home assistant scanner."""
 
@@ -169,11 +210,12 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
         return await self.async_step_confirm()
 
     async def async_step_confirm(
-        self, user_input: dict[str, Any] | None = None
+        self,
+        user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
         """Confirm a single device."""
 
-        assert self._discovery_info is not None
+        assert self._discovery_info is not None  # noqa: S101
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -197,7 +239,8 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "unknown"
             else:
                 return self.async_create_entry(
-                    title=self._discovery_info.name, data={"model": model.value}
+                    title=self._discovery_info.name,
+                    data={"model": model.value},
                 )
 
         return self.async_show_form(
@@ -208,9 +251,9 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
                         selector.SelectSelectorConfig(
                             options=[model.value for model in Models],
                             mode=selector.SelectSelectorMode.DROPDOWN,
-                        )
-                    )
-                }
+                        ),
+                    ),
+                },
             ),
             errors=errors,
             description_placeholders={
@@ -220,17 +263,17 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
-class CannotConnect(HomeAssistantError):
+class CannotConnect(HomeAssistantError):  # noqa: N818
     """Error to indicate we cannot connect."""
 
 
-class CannotNegotiate(HomeAssistantError):
+class CannotNegotiate(HomeAssistantError):  # noqa: N818
     """Error to indicate we failed to negotiate encryption schemes."""
 
 
-class ScannerNotAvailable(HomeAssistantError):
+class ScannerNotAvailable(HomeAssistantError):  # noqa: N818
     """Error to indicate no bluetooth scanners are available."""
 
 
-class NotFound(HomeAssistantError):
+class NotFound(HomeAssistantError):  # noqa: N818
     """Error to indicate the device could not be found."""
