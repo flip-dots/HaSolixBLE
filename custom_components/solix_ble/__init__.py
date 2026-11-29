@@ -21,6 +21,7 @@ from SolixBLE import (
     F3800,
     Generic,
     MagGo3in1,
+    PrimeChargeBase150w,
     PrimeCharger160w,
     PrimeCharger250w,
     PrimePowerBank20k,
@@ -54,6 +55,8 @@ def get_power_station_class(model: Models) -> SolixBLEDevice:
         return F2600
     elif model is Models.F3800:
         return F3800
+    elif model is Models.PRIME_CHARGE_BASE_150:
+        return PrimeChargeBase150w
     elif model is Models.PRIME_CHARGER_160:
         return PrimeCharger160w
     elif model is Models.PRIME_CHARGER_250:
