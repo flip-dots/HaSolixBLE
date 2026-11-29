@@ -92,10 +92,32 @@ class SolixBLEConfigFlow(ConfigFlow, domain=DOMAIN):
 
         # Ignore non-Anker devices
         if not any(uuid in service_info.service_uuids for uuid in UUID_IDENTIFIERS):
+
+            # Check to see if the advertisement is an Anker adversisement as
+            # a last ditch attempt (some devices don't advertise services properly)
+            if not service_info.advertisement:
+                _LOGGER.debug(
+                    f"Active scan found '{service_info.name}' but it's not an Anker device",
+                )
+                return
+
+            anker_adv = record_from_advertisement(service_info.advertisement)
+            if (
+                not anker_adv
+                or anker_adv.mac.hex()
+                != service_info.address.replace(
+                    ":",
+                    "",
+                ).lower()
+            ):
+                _LOGGER.debug(
+                    f"Active scan found '{service_info.name}' but it's not an Anker device",
+                )
+                return
+
             _LOGGER.debug(
-                f"Active scan found '{service_info.name}' but it's not an Anker device",
+                f"Active scan found '{service_info.name}' and the advertisement matches: {anker_adv}",
             )
-            return
 
         # Ignore already discovered devices
         if service_info.address in self._discovered_devices:
