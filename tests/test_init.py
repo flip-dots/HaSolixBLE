@@ -84,6 +84,10 @@ async def test_setup(
             return_value=mock_device_details.get_ble_device(),
         ),
         patch(
+            "custom_components.solix_ble.config_flow.async_last_service_info",
+            return_value=mock_device_details.get_service_info(),
+        ),
+        patch(
             "custom_components.solix_ble.async_scanner_count",
             return_value=1,
         ),
@@ -197,6 +201,10 @@ async def test_setup_error(
         patch(
             "custom_components.solix_ble.async_ble_device_from_address",
             return_value=ble_device,
+        ),
+        patch(
+            "custom_components.solix_ble.config_flow.async_last_service_info",
+            return_value=mock_device_details.get_service_info(),
         ),
         patch(
             "custom_components.solix_ble.async_scanner_count",

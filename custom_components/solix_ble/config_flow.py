@@ -11,6 +11,7 @@ import voluptuous as vol
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth.api import (
     async_ble_device_from_address,
+    async_last_service_info,
     async_scanner_count,
 )
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
@@ -37,6 +38,7 @@ async def validate_input(hass: HomeAssistant, address: str, model: Models) -> No
     """Validate that we can connect."""
 
     ble_device = async_ble_device_from_address(hass, address.upper(), connectable=True)
+    service_info = async_last_service_info(hass, address.upper(), connectable=True)
 
     if ble_device is None:
         count_scanners = async_scanner_count(hass, connectable=True)
@@ -54,7 +56,10 @@ async def validate_input(hass: HomeAssistant, address: str, model: Models) -> No
             f"updates will be printed in the log and this can be used to aid in adding support for new devices.",  # noqa: E501
         )
 
-    device = DeviceClass(ble_device)
+    device = DeviceClass(
+        ble_device,
+        advertisement=service_info.advertisement if service_info else None,
+    )
     try:
         await device.connect()
 
