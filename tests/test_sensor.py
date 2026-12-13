@@ -174,6 +174,10 @@ async def test_sensor_entities(
             return_value=mock_device_details.get_ble_device(),
         ),
         patch(
+            "custom_components.solix_ble.config_flow.async_last_service_info",
+            return_value=mock_device_details.get_service_info(),
+        ),
+        patch(
             "custom_components.solix_ble.async_scanner_count",
             return_value=1,
         ),

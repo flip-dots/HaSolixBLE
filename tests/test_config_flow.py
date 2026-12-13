@@ -105,6 +105,10 @@ async def test_bluetooth_form(
             return_value=mock_device_details.get_ble_device(),
         ),
         patch(
+            "custom_components.solix_ble.config_flow.async_last_service_info",
+            return_value=mock_device_details.get_service_info(),
+        ),
+        patch(
             "custom_components.solix_ble.config_flow.async_scanner_count",
             return_value=1,
         ),
@@ -231,6 +235,10 @@ async def test_bluetooth_form_error(  # noqa: PLR0913, PLR0917
             return_value=ble_device,
         ),
         patch(
+            "custom_components.solix_ble.config_flow.async_last_service_info",
+            return_value=mock_device_details.get_service_info(),
+        ),
+        patch(
             "custom_components.solix_ble.config_flow.async_scanner_count",
             return_value=scanner_count,
         ),
@@ -263,6 +271,10 @@ async def test_bluetooth_form_error(  # noqa: PLR0913, PLR0917
         patch(
             "custom_components.solix_ble.config_flow.async_ble_device_from_address",
             return_value=mock_device_details.get_ble_device(),
+        ),
+        patch(
+            "custom_components.solix_ble.config_flow.async_last_service_info",
+            return_value=mock_device_details.get_service_info(),
         ),
         patch(
             "custom_components.solix_ble.config_flow.async_scanner_count",
@@ -463,6 +475,10 @@ async def test_user_form(
         patch(
             "custom_components.solix_ble.config_flow.async_ble_device_from_address",
             return_value=mock_device_details.get_ble_device(),
+        ),
+        patch(
+            "custom_components.solix_ble.config_flow.async_last_service_info",
+            return_value=mock_device_details.get_service_info(),
         ),
         patch(
             "custom_components.solix_ble.config_flow.async_scanner_count",

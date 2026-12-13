@@ -4,6 +4,7 @@ import logging
 
 from homeassistant.components.bluetooth import (
     async_ble_device_from_address,
+    async_last_service_info,
     async_scanner_count,
 )
 from homeassistant.config_entries import ConfigEntry
@@ -81,6 +82,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolixBLEConfigEntry) -> 
     model = Models(entry.data["model"])
 
     ble_device = async_ble_device_from_address(hass, address, connectable=True)
+    service_info = async_last_service_info(hass, address, connectable=True)
 
     if ble_device is None:
         count_scanners = async_scanner_count(hass, connectable=True)
@@ -100,7 +102,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolixBLEConfigEntry) -> 
             f"updates will be printed in the log and this can be used to aid in adding support for new devices."
         )
 
-    device = DeviceClass(ble_device)
+    device = DeviceClass(
+        ble_device,
+        advertisement=service_info.advertisement if service_info else None,
+    )
     try:
         await device.connect()
     except Exception as e:
