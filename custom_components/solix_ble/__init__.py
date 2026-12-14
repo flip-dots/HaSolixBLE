@@ -1,6 +1,7 @@
 """SolixBLE integration."""
 
 import logging
+from datetime import timedelta
 
 from homeassistant.components.bluetooth import (
     async_ble_device_from_address,
@@ -10,6 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers.event import async_track_time_interval
 from SolixBLE import (
     C300,
     C300DC,
@@ -19,6 +21,7 @@ from SolixBLE import (
     F2000,
     F2600,
     F3800,
+    F3800Plus,
     Generic,
     MagGo3in1,
     PrimeChargeBase150w,
@@ -27,6 +30,7 @@ from SolixBLE import (
     PrimePowerBank20k,
     Solarbank2,
     SolixBLEDevice,
+    set_timezone,
 )
 
 from .const import Models
@@ -34,6 +38,11 @@ from .const import Models
 _LOGGER = logging.getLogger(__name__)
 
 type SolixBLEConfigEntry = ConfigEntry[SolixBLEDevice]
+
+#: How often to request a full status update. These carry settings rather than
+#: measurements, so they change rarely and each poll costs a Bluetooth round
+#: trip. Live values arrive on their own via streamed telemetry.
+STATUS_POLL_INTERVAL = timedelta(minutes=5)
 
 
 def get_power_station_class(model: Models) -> SolixBLEDevice:
@@ -55,6 +64,8 @@ def get_power_station_class(model: Models) -> SolixBLEDevice:
         return F2600
     elif model is Models.F3800:
         return F3800
+    elif model is Models.F3800PLUS:
+        return F3800Plus
     elif model is Models.PRIME_CHARGE_BASE_150:
         return PrimeChargeBase150w
     elif model is Models.PRIME_CHARGER_160:
@@ -92,6 +103,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolixBLEConfigEntry) -> 
             )
         raise ConfigEntryNotReady("The device was not found.")
 
+    # The library otherwise has to guess the time zone it sends the device
+    # during negotiation, which can fail in a minimal environment (e.g. a
+    # container with no /etc/timezone). Home Assistant already knows it.
+    set_timezone(hass.config.time_zone)
+
     DeviceClass = get_power_station_class(model)
     if model is Models.UNKNOWN:
         _LOGGER.warning(
@@ -117,6 +133,31 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolixBLEConfigEntry) -> 
         )
 
     entry.runtime_data = device
+
+    # Configuration parameters (display and device timeouts, battery limits,
+    # brightness, the AC recharging limit) are only carried by the full status
+    # response. They are absent from the telemetry the device streams on its
+    # own, so without an explicit poll the entities backed by them would stay
+    # unknown for as long as the integration is loaded.
+    #
+    # Poll once during setup so entities have values as soon as they are
+    # created, then on a slow interval, since these are settings rather than
+    # measurements and each poll is a round trip over Bluetooth.
+    if hasattr(device, "get_status_update"):
+
+        async def _poll_status(_now=None) -> None:
+            """Request a full status update, tolerating a failed round trip."""
+            try:
+                await device.get_status_update()
+            except Exception:
+                _LOGGER.debug(
+                    "Status update poll failed for %s", address, exc_info=True
+                )
+
+        await _poll_status()
+        entry.async_on_unload(
+            async_track_time_interval(hass, _poll_status, STATUS_POLL_INTERVAL)
+        )
 
     await hass.config_entries.async_forward_entry_setups(
         entry, [Platform.SENSOR, Platform.SWITCH]

@@ -18,6 +18,7 @@ from SolixBLE import (
     F2000,
     F2600,
     F3800,
+    F3800Plus,
     PortStatus,
     PrimeCharger160w,
     PrimeCharger250w,
@@ -42,7 +43,7 @@ async def async_setup_entry(
     switches: list[SolixSwitchEntity] = []
 
     # Support for AC output switch with status
-    if type(device) in [C300, C800, C1000, C1000G2, F2600, F3800]:
+    if type(device) in [C300, C800, C1000, C1000G2, F2600, F3800, F3800Plus]:
         switches.append(
             SolixSwitchEntity(
                 device,
@@ -68,7 +69,7 @@ async def async_setup_entry(
         )
 
     # Support for DC output switch with status
-    if type(device) in [C300, C300DC, C1000, C1000G2, F2600, F3800]:
+    if type(device) in [C300, C300DC, C1000, C1000G2, F2600, F3800, F3800Plus]:
         switches.append(
             SolixSwitchEntity(
                 device,
@@ -103,6 +104,92 @@ async def async_setup_entry(
                 None,
                 "turn_display_on",
                 "turn_display_off",
+            ),
+        )
+
+    # Support for display on/off switch with status
+    if type(device) in [F3800Plus]:
+        switches.append(
+            SolixSwitchEntity(
+                device,
+                "Display",
+                "display_on_off",
+                "display_on",
+                "turn_display_on",
+                "turn_display_off",
+            ),
+        )
+
+    # Support for light switch. The F3800 Plus light has no brightness levels,
+    # so it is a plain switch rather than a light entity.
+    if type(device) in [F3800Plus]:
+        switches.append(
+            SolixSwitchEntity(
+                device,
+                "Light",
+                "light",
+                "light",
+                "turn_light_on",
+                "turn_light_off",
+            ),
+        )
+
+    # Support for the generator charging switch.
+    #
+    # The device does not report this switch back, so the state is derived
+    # from whether power at the generator input is being accepted. That is
+    # only observable while an upstream supply is delivering; with nothing
+    # present the state reads unknown rather than guessing. Pair it with the
+    # Generator Input Status sensor, which tells "refused" apart from
+    # "nothing there" and so catches an upstream supply that failed to close.
+    if type(device) in [F3800Plus]:
+        switches.append(
+            SolixSwitchEntity(
+                device,
+                "Generator Charging",
+                "generator_charging",
+                "generator_charging",
+                "turn_generator_charging_on",
+                "turn_generator_charging_off",
+            ),
+        )
+
+    # Support for the output port memory switch
+    if type(device) in [F3800Plus]:
+        switches.append(
+            SolixSwitchEntity(
+                device,
+                "Output Port Memory",
+                "output_port_memory",
+                "output_port_memory",
+                "turn_output_port_memory_on",
+                "turn_output_port_memory_off",
+            ),
+        )
+
+    # Support for car charger output power saving mode
+    if type(device) in [F3800Plus]:
+        switches.append(
+            SolixSwitchEntity(
+                device,
+                "Car Charger Power Saving",
+                "car_charger_power_saving",
+                "car_charger_power_saving",
+                "turn_car_charger_power_saving_on",
+                "turn_car_charger_power_saving_off",
+            ),
+        )
+
+    # Support for smart AC output mode
+    if type(device) in [F3800Plus]:
+        switches.append(
+            SolixSwitchEntity(
+                device,
+                "Smart AC Output",
+                "smart_ac_output",
+                "smart_ac_output",
+                "turn_smart_ac_output_on",
+                "turn_smart_ac_output_off",
             ),
         )
 
@@ -250,7 +337,28 @@ class SolixSwitchEntity(SwitchEntity):
     async def async_turn_on(self, **kwargs):
         """Turn the entity on."""
         await self._on_function()
+        await self._refresh_status()
 
     async def async_turn_off(self, **kwargs):
         """Turn the entity on."""
         await self._off_function()
+        await self._refresh_status()
+
+    async def _refresh_status(self) -> None:
+        """Request a full status update, if this device supports one.
+
+        Some switches are backed by configuration parameters that the device
+        only reports in a status response, not in the telemetry it streams on
+        its own. Without this the entity would keep showing its previous state
+        until the next scheduled poll, which makes a toggle look like it did
+        nothing.
+        """
+        get_status_update = getattr(self._device, "get_status_update", None)
+        if get_status_update is None:
+            return
+        try:
+            await get_status_update()
+        except Exception:
+            _LOGGER.debug(
+                "Status refresh after switching %s failed", self.name, exc_info=True
+            )

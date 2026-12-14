@@ -253,3 +253,16 @@ async def test_sensor_entities(
             assert (
                 f"{entity.state}" == value
             ), f"Expected to find '{value}' at '{entity_id}' but instead the entity was '{entity.state}'!"
+
+
+def test_device_timeout_strings_match_enum() -> None:
+    """DEVICE_TIMEOUT_STRINGS is indexed by DeviceTimeout declaration order."""
+    from SolixBLE import DeviceTimeout
+
+    from custom_components.solix_ble.const import DEVICE_TIMEOUT_STRINGS
+
+    assert len(DEVICE_TIMEOUT_STRINGS) == len(DeviceTimeout)
+    members = list(DeviceTimeout)
+    assert DEVICE_TIMEOUT_STRINGS[members.index(DeviceTimeout.NEVER)] == "Never"
+    assert DEVICE_TIMEOUT_STRINGS[members.index(DeviceTimeout.M240)] == "4 hours"
+    assert DEVICE_TIMEOUT_STRINGS[members.index(DeviceTimeout.UNKNOWN)] == "Unknown"
