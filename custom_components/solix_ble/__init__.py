@@ -35,6 +35,8 @@ _LOGGER = logging.getLogger(__name__)
 
 type SolixBLEConfigEntry = ConfigEntry[SolixBLEDevice]
 
+PLATFORMS = [Platform.NUMBER, Platform.SELECT, Platform.SENSOR, Platform.SWITCH]
+
 
 def get_power_station_class(model: Models) -> SolixBLEDevice:
     """Return correct class for power station from model."""
@@ -118,9 +120,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolixBLEConfigEntry) -> 
 
     entry.runtime_data = device
 
-    await hass.config_entries.async_forward_entry_setups(
-        entry, [Platform.SENSOR, Platform.SWITCH]
-    )
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     return True
 
@@ -128,15 +128,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolixBLEConfigEntry) -> 
 async def async_unload_entry(hass: HomeAssistant, entry: SolixBLEConfigEntry) -> bool:
     """Unload a config entry."""
 
-    unload_ok_sensor = await hass.config_entries.async_forward_entry_unload(
-        entry, Platform.SENSOR
-    )
-    unload_ok_switch = await hass.config_entries.async_forward_entry_unload(
-        entry, Platform.SWITCH
-    )
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
     await entry.runtime_data.disconnect()
 
     entry.runtime_data = None
 
-    return unload_ok_sensor and unload_ok_switch
+    return unload_ok
