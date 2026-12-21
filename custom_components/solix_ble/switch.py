@@ -18,6 +18,7 @@ from SolixBLE import (
     F2000,
     F2600,
     F3800,
+    MagGo3in1,
     PortStatus,
     PrimeCharger160w,
     PrimeCharger250w,
@@ -168,6 +169,19 @@ async def async_setup_entry(
                 None,
                 "turn_usb_a1_a2_on",
                 "turn_usb_a1_a2_off",
+            ),
+        )
+
+    # Support for controlling the clock on the display
+    if type(device) in [MagGo3in1]:
+        switches.append(
+            SolixSwitchEntity(
+                device,
+                "Clock Display",
+                "clock_display",
+                "clock_display_enabled",
+                "turn_clock_display_on",
+                "turn_clock_display_off",
             ),
         )
 
