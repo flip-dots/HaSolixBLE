@@ -168,6 +168,13 @@ MOCK_F3800_DETAILS = MockDeviceDetails(
     model_class=Models.F3800,
 )
 
+MOCK_F3800PLUS_DETAILS = MockDeviceDetails(
+    name="Anker SOLIX F3800 Plus",
+    addr="AA:BB:CC:DD:EE:09",
+    model_string="F3800 Plus",
+    model_class=Models.F3800PLUS,
+)
+
 MOCK_PRIME_BASE_150_DETAILS = MockDeviceDetails(
     name="Anker Prime 150w Charge Base",
     addr="AA:BB:CC:DD:01:01",
