@@ -41,7 +41,13 @@ LIGHT_STATUS_SB2_STRINGS = ["Unknown", "Normal", "Mood"]
 ##########################
 
 #: Order matches the declaration order of SolixBLE.GeneratorInputStatus.
-GENERATOR_INPUT_STATUS_STRINGS = ["Unknown", "No power", "Charging", "Standby"]
+GENERATOR_INPUT_STATUS_STRINGS = [
+    "Unknown",
+    "No power",
+    "Charging",
+    "Standby",
+    "Disconnected",
+]
 
 
 ############
